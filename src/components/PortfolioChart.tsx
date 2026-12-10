@@ -9,13 +9,25 @@ import {
   Tooltip, 
   CartesianGrid 
 } from 'recharts';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp, Clock } from 'lucide-react';
 
 interface PortfolioChartProps {
   summary: PortfolioSummary;
+  cacheUpdatedAt?: Date | null;
 }
 
-export const PortfolioChart: React.FC<PortfolioChartProps> = ({ summary }) => {
+function formatCacheTime(date?: Date | null): string {
+  if (!date) return 'Not loaded yet';
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+}
+
+export const PortfolioChart: React.FC<PortfolioChartProps> = ({ summary, cacheUpdatedAt }) => {
   const hasOrders = summary.limitOrders && summary.limitOrders.length > 0;
   const initialBudget = hasOrders ? summary.allocatedAmount : summary.totalBudget;
   const profit = hasOrders ? summary.totalProjectedProfit : 0;
@@ -52,8 +64,14 @@ export const PortfolioChart: React.FC<PortfolioChartProps> = ({ summary }) => {
           </div>
         </div>
 
-        <div className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-          Target Gain: {summary.totalProjectedProfit >= 0 ? '+' : ''}${summary.totalProjectedProfit.toFixed(2)} ({summary.totalProjectedRoiPercent >= 0 ? '+' : ''}{summary.totalProjectedRoiPercent.toFixed(1)}%)
+        <div className="flex flex-col items-start sm:items-end gap-1.5">
+          <div className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            Target Gain: {summary.totalProjectedProfit >= 0 ? '+' : ''}${summary.totalProjectedProfit.toFixed(2)} ({summary.totalProjectedRoiPercent >= 0 ? '+' : ''}{summary.totalProjectedRoiPercent.toFixed(1)}%)
+          </div>
+          <div className="flex items-center space-x-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+            <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Trending cache: <span className="font-mono text-slate-700 dark:text-slate-300">{formatCacheTime(cacheUpdatedAt)}</span></span>
+          </div>
         </div>
       </div>
 

@@ -1,25 +1,61 @@
 import React from 'react';
 import type { StockPrediction } from '../types/stock';
-import { Table, ArrowUpRight, ArrowDownRight, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { Table, ArrowUpRight, ArrowDownRight, CheckCircle2, ShieldAlert, Clock, ExternalLink } from 'lucide-react';
 
 interface StockPredictorTableProps {
   stocks: StockPrediction[];
   top5Tickers: string[];
+  cacheUpdatedAt?: Date | null;
+}
+
+function formatCacheTime(date?: Date | null): string {
+  if (!date) return 'Not loaded yet';
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+}
+
+function robinhoodUrl(ticker: string): string {
+  return `https://robinhood.com/stocks/${encodeURIComponent(ticker.toUpperCase())}`;
 }
 
 export const StockPredictorTable: React.FC<StockPredictorTableProps> = ({
   stocks,
   top5Tickers,
+  cacheUpdatedAt,
 }) => {
+  const cacheSourceUrl = `${import.meta.env.BASE_URL || '/advisor/'}trending-cache.json`;
   return (
     <div className="glass-card p-5 sm:p-6 mb-8">
       
       {/* Title */}
-      <div className="flex items-center space-x-2 border-b border-slate-200 dark:border-white/10 pb-4 mb-6">
-        <Table className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-        <h3 className="font-display font-bold text-lg text-slate-900 dark:text-white">
-          All Morning AI Stock Forecasts & EOD Targets
-        </h3>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-4 mb-6">
+        <div className="flex items-center space-x-2.5">
+          <Table className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
+          <h3 className="font-display font-bold text-lg text-slate-900 dark:text-white">
+            All Morning AI Stock Forecasts & EOD Targets
+          </h3>
+        </div>
+        <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+          <span className="inline-flex items-center space-x-1.5">
+            <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Trending cache: <span className="font-mono text-slate-700 dark:text-slate-300">{formatCacheTime(cacheUpdatedAt)}</span></span>
+          </span>
+          <a
+            href={cacheSourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-1 text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 transition font-medium"
+            title="Open trending cache source (JSON)"
+          >
+            <span>Source</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
       </div>
 
       <div className="overflow-x-auto">
@@ -58,9 +94,16 @@ export const StockPredictorTable: React.FC<StockPredictorTableProps> = ({
                     {/* Stock Ticker & Name */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center space-x-2">
-                        <span className="font-mono font-black text-slate-900 dark:text-white text-sm">
-                          {stock.ticker}
-                        </span>
+                        <a
+                          href={robinhoodUrl(stock.ticker)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center space-x-1 font-mono font-black text-slate-900 dark:text-white text-sm hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+                          title={`Open ${stock.ticker} on Robinhood`}
+                        >
+                          <span>{stock.ticker}</span>
+                          <ExternalLink className="w-3 h-3 opacity-60" />
+                        </a>
                         <span className="text-slate-600 dark:text-slate-400 text-xs hidden sm:inline">
                           — {stock.name}
                         </span>

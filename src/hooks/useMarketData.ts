@@ -30,6 +30,10 @@ export function useMarketData() {
   const [loading, setLoading] = useState<boolean>(true);
   const [isLive, setIsLive] = useState<boolean>(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [cacheUpdatedAt, setCacheUpdatedAt] = useState<Date | null>(() => {
+    const cached = getCachedTrending();
+    return cached?.timestamp ? new Date(cached.timestamp) : null;
+  });
   const [error, setError] = useState<string | null>(null);
 
   const isMounted = useRef<boolean>(true);
@@ -70,6 +74,8 @@ export function useMarketData() {
         if (serverCache && Array.isArray(serverCache.suggestions)) {
           setSuggestions(serverCache.suggestions);
         }
+        const ts = serverCache?.timestamp ?? getCachedTrending()?.timestamp;
+        if (ts) setCacheUpdatedAt(new Date(ts));
       }
 
       // 2. Fetch live morning news from Finnhub
@@ -152,6 +158,7 @@ export function useMarketData() {
     loading,
     isLive,
     lastUpdated,
+    cacheUpdatedAt,
     error,
     refreshData,
     addTicker,

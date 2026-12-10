@@ -42,6 +42,7 @@ export function App() {
     loading,
     isLive,
     lastUpdated,
+    cacheUpdatedAt,
     error,
     refreshData,
     addTicker,
@@ -107,15 +108,17 @@ export function App() {
         <Top5LimitOrders
           limitOrders={summary.limitOrders}
           totalBudget={dailyBudget}
+          cacheUpdatedAt={cacheUpdatedAt}
         />
 
         {/* Forecast Chart: Intraday Trajectory */}
-        <PortfolioChart summary={summary} />
+        <PortfolioChart summary={summary} cacheUpdatedAt={cacheUpdatedAt} />
 
         {/* Comprehensive EOD Target Predictions Table */}
         <StockPredictorTable
           stocks={stocks}
           top5Tickers={top5Tickers}
+          cacheUpdatedAt={cacheUpdatedAt}
         />
 
         {/* Morning Financial News AI Sentiment Parser Feed */}

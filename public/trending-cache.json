@@ -1,27 +1,18 @@
 {
-  "updatedAt": "2026-11-16T22:29:58.574Z",
-  "timestamp": 1794868198575,
+  "updatedAt": "2026-12-10T06:40:34.589Z",
+  "timestamp": 1796884834589,
   "ttlHours": 2,
   "trendingTickers": [
-    "MITI",
-    "RHI",
-    "ZTS",
-    "OMQS",
-    "ICNM",
-    "COCM",
-    "PFE",
-    "VTRS"
+    "GTES",
+    "SPXC",
+    "NPO",
+    "ESE",
+    "JBTM",
+    "ALH",
+    "BJ",
+    "MIDD"
   ],
   "suggestions": [
-    "FCNCA",
-    "FRBT",
-    "BMY",
-    "LLY",
-    "USB",
-    "FINN",
-    "KEY",
-    "JNJ",
-    "RPRX",
-    "PNC"
+    "EWBC"
   ]
 }

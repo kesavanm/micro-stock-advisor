@@ -1,14 +1,31 @@
 import type { LimitOrderStrategy } from '../types/stock';
-import { Target, ShieldAlert, ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
+import { Target, ShieldAlert, ArrowUpRight, Layers, Clock, ExternalLink } from 'lucide-react';
 
 interface Top5LimitOrdersProps {
   limitOrders: LimitOrderStrategy[];
   totalBudget: number;
+  cacheUpdatedAt?: Date | null;
+}
+
+function formatCacheTime(date?: Date | null): string {
+  if (!date) return 'Not loaded yet';
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+}
+
+function robinhoodUrl(ticker: string): string {
+  return `https://robinhood.com/stocks/${encodeURIComponent(ticker.toUpperCase())}`;
 }
 
 export const Top5LimitOrders: React.FC<Top5LimitOrdersProps> = ({
   limitOrders,
   totalBudget,
+  cacheUpdatedAt,
 }) => {
   return (
     <div className="glass-card p-5 sm:p-6 mb-8">
@@ -29,9 +46,15 @@ export const Top5LimitOrders: React.FC<Top5LimitOrdersProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20 self-start sm:self-auto">
-          <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>{limitOrders.length} Positions | ${(totalBudget / (limitOrders.length || 1)).toFixed(0)} Each</span>
+        <div className="flex flex-col items-start sm:items-end gap-1.5 self-start sm:self-auto">
+          <div className="flex items-center space-x-2 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+            <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{limitOrders.length} Positions | ${(totalBudget / (limitOrders.length || 1)).toFixed(0)} Each</span>
+          </div>
+          <div className="flex items-center space-x-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+            <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Trending cache: <span className="font-mono text-slate-700 dark:text-slate-300">{formatCacheTime(cacheUpdatedAt)}</span></span>
+          </div>
         </div>
       </div>
 
@@ -60,9 +83,16 @@ export const Top5LimitOrders: React.FC<Top5LimitOrdersProps> = ({
                       #{index + 1}
                     </span>
                     <div>
-                      <h4 className="font-display font-extrabold text-base text-slate-900 dark:text-white tracking-wide">
-                        {order.ticker}
-                      </h4>
+                      <a
+                        href={robinhoodUrl(order.ticker)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center space-x-1 font-display font-extrabold text-base text-slate-900 dark:text-white tracking-wide hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+                        title={`Open ${order.ticker} on Robinhood`}
+                      >
+                        <span>{order.ticker}</span>
+                        <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                      </a>
                       <span className="text-[11px] text-slate-600 dark:text-slate-400 truncate block max-w-[160px]">
                         {order.name}
                       </span>
@@ -114,10 +144,16 @@ export const Top5LimitOrders: React.FC<Top5LimitOrdersProps> = ({
                     <span>Stop-Loss: <strong className="text-slate-800 dark:text-slate-200 font-mono">${order.stopLossPrice.toFixed(2)}</strong></span>
                   </span>
 
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold border border-cyan-500/30">
-                    <CheckCircle2 className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
-                    <span>Order Ready</span>
-                  </span>
+                  <a
+                    href={robinhoodUrl(order.ticker)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold border border-cyan-500/30 hover:bg-cyan-500/20 transition"
+                    title={`View ${order.ticker} on Robinhood`}
+                  >
+                    <span>Robinhood</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
 
               </div>
